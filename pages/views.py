@@ -1,17 +1,25 @@
 from django.contrib.auth import login
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Message, User
 from django.contrib.auth.forms import UserCreationForm
 from django.db import connection
+from django.http import HttpResponse
 
 # Vulnerable function that allows injection
 def create_message(user_id, content):
-  with connection.cursor() as cursor:
-    cursor.connection.executescript(
-      "INSERT INTO pages_message (user_id, content) VALUES (" + str(user_id) + ", '" + str(content) + "');"
-    )
+	with connection.cursor() as cursor:
+		cursor.connection.executescript(
+			"INSERT INTO pages_message (user_id, content) VALUES (" + str(user_id) + ", '" + str(content) + "');"
+		)
 
+@login_required
+def messagesView(request):
+	id = int(request.GET.get('id'))
+	# id = request.user.id
+	messages = Message.objects.filter(user=id)
+	context = {'messages': messages}
+	return render(request, 'pages/messages.html', context)
 
 @login_required
 def homePageView(request):
@@ -21,14 +29,23 @@ def homePageView(request):
 
 @login_required
 def addView(request):
-	
 	if request.method == 'POST':
 		user = request.user
 		content = request.POST.get('content')
-		if len(content) > 0:
+		if len(content) > 0 and len(content) <= 200:
 			create_message(user.id, content) # Omit this line and add the line below to fix injection
 			# Message.objects.create(user=user, content=content)
 	return redirect('/')
+
+@login_required
+def removeView(request):
+	if request.method == 'POST':
+		id = request.POST.get('messageId')
+		message = get_object_or_404(Message, id=id)
+		# message = get_object_or_404(Message, id=id, user=request.user.id)
+		message.delete()
+	return redirect('/messages/?id=' + str(request.user.id))
+	# return redirect('/messages)
 
 # This is the flawed register view
 def registerView(request):

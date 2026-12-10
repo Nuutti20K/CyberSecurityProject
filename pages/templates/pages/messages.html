@@ -1,0 +1,27 @@
+<html>
+	<head>
+		<title>Chat Room</title>
+	</head>
+
+	<body>
+		<h2>Logged in as: {{user.username}}</h2>
+		<form action="/logout/" method="POST">
+			{% csrf_token %}
+			<input type="submit" value="Logout"/>
+		</form>
+		<a href="/">Message Board</a>
+
+		<h1>My Messages</h1>
+
+		{% for message in messages %}
+			<p>
+				{{message.content}}
+				<form action="/remove/" method="POST">
+                    {% csrf_token %}
+					<input type="hidden" name="messageId" value={{message.id}} />
+                    <input type="submit" value="Remove"/>
+                </form>
+			</p>
+		{% endfor %}
+	</body>
+</html>
