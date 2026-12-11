@@ -1,10 +1,15 @@
+import logging
 from django.contrib.auth import login
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Message, User
 from django.contrib.auth.forms import UserCreationForm
 from django.db import connection
-from django.http import HttpResponse
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.signals import user_login_failed
+from django.dispatch import receiver
+
+logger = logging.getLogger('security')
 
 # Vulnerable function that allows injection
 def create_message(user_id, content):
@@ -12,6 +17,13 @@ def create_message(user_id, content):
 		cursor.connection.executescript(
 			"INSERT INTO pages_message (user_id, content) VALUES (" + str(user_id) + ", '" + str(content) + "');"
 		)
+
+@receiver(user_login_failed)
+def log_failed_login(sender, credentials, request, **kwargs):
+    logger.warning(
+        'FAILED LOGIN ATTEMPT | Username: %s',
+        credentials.get('username', 'unknown')
+    )
 
 @login_required
 def messagesView(request):
@@ -42,7 +54,19 @@ def removeView(request):
 	if request.method == 'POST':
 		id = request.POST.get('messageId')
 		message = get_object_or_404(Message, id=id)
-		# message = get_object_or_404(Message, id=id, user=request.user.id)
+		# if message.user != request.user:
+		# 	logger.warning(
+    # 	  'UNAUTHORIZED MESSAGE DELETION | '
+    # 	  'User ID: %s | Message ID: %s',
+    # 	  request.user.id,
+    # 	  message.id
+    # 	)
+		# 	raise PermissionDenied
+		# logger.info(
+    #   'MESSAGE DELETED | User ID: %s | Message ID: %s',
+    #   request.user.id,
+    #   message.id
+    # )
 		message.delete()
 	return redirect('/messages/?id=' + str(request.user.id))
 	# return redirect('/messages)
