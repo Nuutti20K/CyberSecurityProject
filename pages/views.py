@@ -57,17 +57,17 @@ def removeView(request):
 		message = get_object_or_404(Message, id=id)
 		# if message.user != request.user:
 		# 	logger.warning(
-    # 	  'UNAUTHORIZED MESSAGE DELETION | '
-    # 	  'User ID: %s | Message ID: %s',
-    # 	  request.user.id,
-    # 	  message.id
-    # 	)
+		# 	  'UNAUTHORIZED MESSAGE DELETION | '
+		# 	  'User ID: %s | Message ID: %s',
+		# 	  request.user.id,
+		# 	  message.id
+		# 	)
 		# 	raise PermissionDenied
 		# logger.info(
-    #   'MESSAGE DELETED | User ID: %s | Message ID: %s',
-    #   request.user.id,
-    #   message.id
-    # )
+		#   'MESSAGE DELETED | User ID: %s | Message ID: %s',
+		#   request.user.id,
+		#   message.id
+		# )
 		message.delete()
 	return redirect('/messages/?id=' + str(request.user.id))
 	# return redirect('/messages)
