@@ -69,7 +69,7 @@ def removeView(request):
 		#   message.id
 		# )
 		message.delete()
-	return redirect('/messages/?id=' + str(request.user.id))
+	return redirect('/messages/?id=' + str(request.user.id)) # Omit this line and add the line below to fix
 	# return redirect('/messages)
 
 # This is the flawed register view
