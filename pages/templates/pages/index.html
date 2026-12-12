@@ -10,7 +10,7 @@
 		    	{% csrf_token %}
                 <input type="submit" value="Logout"/>
             </form>
-            <a href="/messages/?id={{user.id}}">My Messages</a>
+            <a href="/messages/?id={{user.id}}">My Messages</a> <!--Omit this line and add the line below to fix-->
             <!--<a href="/messages/">My Messages</a>-->
         </p>
         

@@ -18,16 +18,17 @@ def create_message(user_id, content):
 			"INSERT INTO pages_message (user_id, content) VALUES (" + str(user_id) + ", '" + str(content) + "');"
 		)
 
-@receiver(user_login_failed)
-def log_failed_login(sender, credentials, request, **kwargs):
-    logger.warning(
-        'FAILED LOGIN ATTEMPT | Username: %s',
-        credentials.get('username', 'unknown')
-    )
+# This logs failed login requests and should be included for the fix
+# @receiver(user_login_failed)
+# def log_failed_login(sender, credentials, request, **kwargs):
+#     logger.warning(
+#         'FAILED LOGIN ATTEMPT | Username: %s',
+#         credentials.get('username', 'unknown')
+#     )
 
 @login_required
 def messagesView(request):
-	id = int(request.GET.get('id'))
+	id = int(request.GET.get('id')) # remove this line and add the one below for the fix
 	# id = request.user.id
 	messages = Message.objects.filter(user=id)
 	context = {'messages': messages}
