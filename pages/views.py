@@ -70,7 +70,7 @@ def removeView(request):
 		# )
 		message.delete()
 	return redirect('/messages/?id=' + str(request.user.id)) # Omit this line and add the line below to fix
-	# return redirect('/messages)
+	# return redirect('/messages')
 
 # This is the flawed register view
 def registerView(request):
@@ -94,7 +94,7 @@ def registerView(request):
 # 
 #         if form.is_valid():
 #             form.save()
-#             return redirect("login")
+#             return redirect('login')
 # 
 #     else:
 #         form = UserCreationForm()

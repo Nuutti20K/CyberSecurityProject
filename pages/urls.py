@@ -6,7 +6,7 @@ urlpatterns = [
   path('', homePageView, name='home'),
   path('register/', registerView, name='register'),
   path('login/', loginView, name='login'), # Omit this line and add the line below to fix login
-  # path('login/', LoginView.as_view(template_name='pages/login.html')),
+  # path('login/', LoginView.as_view(template_name='pages/login.html', name='login')),
   path('add/', addView, name='add'),
   path('remove/', removeView, name='add'),
   path('messages/', messagesView, name='messages'),
